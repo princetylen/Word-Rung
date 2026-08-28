@@ -1,0 +1,269 @@
+:root {
+  font-family: Arial, sans-serif;
+  color: #172033;
+  background: #f7f3eb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.app {
+  min-height: 100vh;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.eyebrow,
+.puzzle-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #777;
+}
+
+h1 {
+  margin: 0;
+  font-size: 42px;
+  letter-spacing: -0.04em;
+}
+
+.streak {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 20px;
+}
+
+.streak small {
+  font-size: 12px;
+  color: #777;
+}
+
+.game {
+  margin-top: 70px;
+  text-align: center;
+}
+
+.ladder {
+  margin: 30px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.word {
+  width: 150px;
+  min-height: 60px;
+  padding: 15px;
+  border-radius: 14px;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.start,
+.target {
+  background: #172033;
+  color: white;
+}
+
+.empty {
+  background: white;
+  border: 2px dashed #d4cec2;
+  color: #aaa;
+  outline: none;
+}
+
+.empty:focus {
+  border-style: solid;
+  border-color: #172033;
+  color: #172033;
+}
+
+.arrow {
+  color: #aaa;
+  font-size: 20px;
+}
+
+.instructions {
+  color: #777;
+}
+
+.message {
+  min-height: 24px;
+  font-weight: 600;
+}
+
+.play-button,
+.secondary-button {
+  padding: 14px 22px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.play-button {
+  border: 0;
+  background: #172033;
+  color: white;
+}
+
+.secondary-button {
+  border: 1px solid #d4cec2;
+  background: white;
+  color: #172033;
+}
+
+.play-button:hover,
+.secondary-button:hover {
+  transform: translateY(-2px);
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.score-line {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  color: #777;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.win-card {
+  margin: 35px auto;
+  max-width: 360px;
+  padding: 28px;
+  border-radius: 18px;
+  background: white;
+  border: 1px solid #e5dfd4;
+}
+
+.win-card h2 {
+  margin: 8px 0;
+}
+
+.win-card p {
+  color: #777;
+}
+
+footer {
+  margin-top: auto;
+  padding-top: 50px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #999;
+  font-size: 13px;
+}
+
+.footer-button {
+  border: 0;
+  background: transparent;
+  color: #777;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+.mode-switch {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 30px;
+}
+
+.mode {
+  border: 1px solid #d4cec2;
+  background: transparent;
+  color: #777;
+  padding: 8px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.mode.active {
+  background: #172033;
+  color: white;
+}
+
+.keyboard {
+  margin: 35px auto 0;
+  max-width: 560px;
+}
+
+.keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.keyboard-row button {
+  min-width: 34px;
+  height: 45px;
+  border: 1px solid #d4cec2;
+  border-radius: 8px;
+  background: white;
+  color: #172033;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.keyboard-row button:hover {
+  transform: translateY(-1px);
+}
+
+.keyboard-row .wide-key {
+  min-width: 100px;
+}
+
+.completed-chain {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 25px 0;
+}
+
+.completed-chain span {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f1ede5;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
