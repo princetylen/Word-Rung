@@ -7,31 +7,62 @@ import {
   todayKey,
   differsByOne,
 } from "../../lib/ladder"
+import {
+  loadStats,
+  recordDailySolve,
+} from "../../lib/stats"
 
 type Mode = "daily" | "practice"
 
-export function WordRung() {
-  const [mode, setMode] = useState<Mode>("daily")
-  const [practiceSeed, setPracticeSeed] = useState(
-    () => "practice-" + Math.random().toString(36).slice(2)
-  )
+type WordRungProps = {
+  initialMode?: Mode
+}
+
+export function WordRung({
+  initialMode = "daily",
+}: WordRungProps) {
+  const [mode, setMode] =
+    useState<Mode>(initialMode)
+
+  const [practiceSeed, setPracticeSeed] =
+    useState(
+      () =>
+        "practice-" +
+        Math.random()
+          .toString(36)
+          .slice(2)
+    )
+
+  const [stats, setStats] =
+    useState(() => loadStats())
 
   const puzzle = useMemo(() => {
     return getPuzzle(
-      mode === "daily" ? todayKey() : practiceSeed
+      mode === "daily"
+        ? todayKey()
+        : practiceSeed
     )
   }, [mode, practiceSeed])
 
-  const [chain, setChain] = useState<string[]>([
-    puzzle.start,
-  ])
+  const [chain, setChain] =
+    useState<string[]>([
+      puzzle.start,
+    ])
 
-  const [guess, setGuess] = useState("")
-  const [message, setMessage] = useState("")
-  const [solved, setSolved] = useState(false)
+  const [guess, setGuess] =
+    useState("")
 
-  const current = chain[chain.length - 1]
-  const moves = chain.length - 1
+  const [message, setMessage] =
+    useState("")
+
+  const [solved, setSolved] =
+    useState(false)
+
+  const current =
+    chain[chain.length - 1]
+
+  const moves =
+    chain.length - 1
 
   function resetForPuzzle() {
     setChain([puzzle.start])
@@ -42,42 +73,75 @@ export function WordRung() {
 
   function chooseDaily() {
     setMode("daily")
-    setTimeout(resetForPuzzle, 0)
+
+    setTimeout(() => {
+      resetForPuzzle()
+    }, 0)
   }
 
   function choosePractice() {
     setPracticeSeed(
       "practice-" +
-        Math.random().toString(36).slice(2, 10)
+        Math.random()
+          .toString(36)
+          .slice(2, 10)
     )
+
     setMode("practice")
-    setTimeout(resetForPuzzle, 0)
+
+    setTimeout(() => {
+      resetForPuzzle()
+    }, 0)
   }
 
   function submit() {
-    const word = guess.trim().toUpperCase()
+    const word =
+      guess.trim().toUpperCase()
 
     if (word.length !== 4) {
-      setMessage("Needs four letters.")
+      setMessage(
+        "Your word must have four letters."
+      )
       return
     }
 
     if (!isValidWord(word)) {
-      setMessage(`"${word}" isn't in the word list.`)
+      setMessage(
+        `"${word}" isn't in the word list.`
+      )
       return
     }
 
-    if (!differsByOne(current, word)) {
-      setMessage("Change exactly one letter.")
+    if (word === current) {
+      setMessage(
+        "Choose a different word."
+      )
+      return
+    }
+
+    if (
+      !differsByOne(
+        current,
+        word
+      )
+    ) {
+      setMessage(
+        "Your new word must change exactly one letter from the previous word."
+      )
       return
     }
 
     if (chain.includes(word)) {
-      setMessage("Already used that rung.")
+      setMessage(
+        "You've already used that word."
+      )
       return
     }
 
-    const nextChain = [...chain, word]
+    const nextChain = [
+      ...chain,
+      word,
+    ]
 
     setChain(nextChain)
     setGuess("")
@@ -85,34 +149,71 @@ export function WordRung() {
 
     if (word === puzzle.target) {
       setSolved(true)
-      setMessage("Rung complete! 🎉")
+      setMessage(
+        "Rung complete! 🎉"
+      )
+
+      if (mode === "daily") {
+        const updatedStats =
+          recordDailySolve(
+            todayKey(),
+            moves + 1,
+            puzzle.par
+          )
+
+        setStats(updatedStats)
+      }
     }
   }
 
   function undo() {
-    if (chain.length <= 1 || solved) return
+    if (
+      chain.length <= 1 ||
+      solved
+    ) {
+      return
+    }
 
-    setChain(chain.slice(0, -1))
+    setChain(
+      chain.slice(0, -1)
+    )
+
     setMessage("")
   }
 
   function hint() {
-    const next = hintFrom(
-      current,
-      puzzle.target
-    )
+    const hint =
+      hintFrom(
+        current,
+        puzzle.target
+      )
 
-    if (!next) {
-      setMessage("No hint available.")
+    if (!hint) {
+      setMessage(
+        "No hint available."
+      )
       return
     }
 
-    setGuess(next)
-    setMessage("Hint filled in your next rung.")
+    setMessage(
+      `💡 Hint: the ${
+        hint.position + 1
+      }${
+        hint.position + 1 === 1
+          ? "st"
+          : hint.position + 1 === 2
+            ? "nd"
+            : hint.position + 1 === 3
+              ? "rd"
+              : "th"
+      } letter should be "${hint.letter}".`
+    )
   }
 
   function handleKey(key: string) {
-    if (solved) return
+    if (solved) {
+      return
+    }
 
     if (key === "ENTER") {
       submit()
@@ -120,15 +221,19 @@ export function WordRung() {
     }
 
     if (key === "DEL") {
-      setGuess((value) => value.slice(0, -1))
+      setGuess(
+        (value) =>
+          value.slice(0, -1)
+      )
       return
     }
 
     if (/^[A-Z]$/.test(key)) {
-      setGuess((value) =>
-        value.length < 4
-          ? value + key
-          : value
+      setGuess(
+        (value) =>
+          value.length < 4
+            ? value + key
+            : value
       )
     }
   }
@@ -149,11 +254,13 @@ export function WordRung() {
               WORD RUNG
             </p>
 
-            <h1>Rung Complete</h1>
+            <h1>
+              Rung Complete
+            </h1>
           </div>
 
           <div className="streak">
-            🔥 0
+            🔥 {stats.streak}
           </div>
         </header>
 
@@ -161,35 +268,46 @@ export function WordRung() {
           <div className="win-card">
             <p className="puzzle-label">
               {mode === "daily"
-                ? `DAILY #${puzzleNumber(todayKey())}`
+                ? `DAILY #${puzzleNumber(
+                    todayKey()
+                  )}`
                 : "PRACTICE"}
             </p>
 
-            <h2>{rating}</h2>
+            <h2>
+              {rating}
+            </h2>
 
             <p>
-              {moves} moves · Par {puzzle.par}
+              {moves} moves · Par{" "}
+              {puzzle.par}
             </p>
 
             <div className="completed-chain">
-              {chain.map((word) => (
-                <span key={word}>
-                  {word}
-                </span>
-              ))}
+              {chain.map(
+                (word) => (
+                  <span key={word}>
+                    {word}
+                  </span>
+                )
+              )}
             </div>
 
             <div className="controls">
               <button
                 className="play-button"
-                onClick={choosePractice}
+                onClick={
+                  choosePractice
+                }
               >
                 NEXT PRACTICE
               </button>
 
               <button
                 className="secondary-button"
-                onClick={chooseDaily}
+                onClick={
+                  chooseDaily
+                }
               >
                 DAILY
               </button>
@@ -206,15 +324,19 @@ export function WordRung() {
         <div>
           <p className="eyebrow">
             {mode === "daily"
-              ? `DAILY #${puzzleNumber(todayKey())}`
+              ? `DAILY #${puzzleNumber(
+                  todayKey()
+                )}`
               : "PRACTICE MODE"}
           </p>
 
-          <h1>Word Rung</h1>
+          <h1>
+            Word Rung
+          </h1>
         </div>
 
         <div className="streak">
-          🔥 0
+          🔥 {stats.streak}
         </div>
       </header>
 
@@ -225,7 +347,9 @@ export function WordRung() {
               ? "mode active"
               : "mode"
           }
-          onClick={chooseDaily}
+          onClick={
+            chooseDaily
+          }
         >
           Daily
         </button>
@@ -236,7 +360,9 @@ export function WordRung() {
               ? "mode active"
               : "mode"
           }
-          onClick={choosePractice}
+          onClick={
+            choosePractice
+          }
         >
           Practice
         </button>
@@ -254,19 +380,23 @@ export function WordRung() {
         </div>
 
         <div className="ladder">
-          {chain.map((word, index) => (
-            <div key={`${word}-${index}`}>
-              {index > 0 && (
-                <div className="arrow">
-                  ↓
-                </div>
-              )}
+          {chain.map(
+            (word, index) => (
+              <div
+                key={`${word}-${index}`}
+              >
+                {index > 0 && (
+                  <div className="arrow">
+                    ↓
+                  </div>
+                )}
 
-              <div className="word start">
-                {word}
+                <div className="word start">
+                  {word}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          )}
 
           <div className="arrow">
             ↓
@@ -281,12 +411,18 @@ export function WordRung() {
             onChange={(event) =>
               setGuess(
                 event.target.value
-                  .replace(/[^a-zA-Z]/g, "")
+                  .replace(
+                    /[^a-zA-Z]/g,
+                    ""
+                  )
                   .toUpperCase()
               )
             }
             onKeyDown={(event) => {
-              if (event.key === "Enter") {
+              if (
+                event.key ===
+                "Enter"
+              ) {
                 submit()
               }
             }}
@@ -302,7 +438,8 @@ export function WordRung() {
         </div>
 
         <p className="instructions">
-          Change one letter at a time.
+          Change the whole word by one
+          letter at a time.
         </p>
 
         <p className="message">
@@ -342,14 +479,18 @@ export function WordRung() {
               className="keyboard-row"
               key={row}
             >
-              {row.split("").map((key) => (
-                <button
-                  key={key}
-                  onClick={() => handleKey(key)}
-                >
-                  {key}
-                </button>
-              ))}
+              {row
+                .split("")
+                .map((key) => (
+                  <button
+                    key={key}
+                    onClick={() =>
+                      handleKey(key)
+                    }
+                  >
+                    {key}
+                  </button>
+                ))}
             </div>
           ))}
 
